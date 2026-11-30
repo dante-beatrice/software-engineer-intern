@@ -1,21 +1,33 @@
 # AI interaction record
 
-Record interactions that influenced architecture, implementation decisions, or generated code. Include prompt excerpts, conversation links, or exported records. Routine lookups do not require entries.
-
-Complete one entry per relevant interaction using the template below. Replace bracketed prompts and add entries as needed. If AI did not materially influence the code, state that and remove the blank entry.
-
-## Interaction 1: [Topic]
+## Interaction 1: Initial implementation
 
 | Field | Description |
 |---|---|
-| Tool or model | [Name of the AI tool or model used] |
-| Prompt or record | [Prompt summary, excerpt, conversation link, or export path] |
-| Affected files | [Files or modules influenced by the interaction] |
+| Tool or model | Claude Code CLI, model served through the DeepSeek API (`deepseek-flash`) |
+| Prompt or record | Request to complete the take-home end to end: build the FastAPI service for identity verification, integrate both mocks, complete the deployment files, and write tests and documentation, with clear comments and an orderly layout. Follow-up instructions set autonomous operation and excluded the final submission step. |
+| Affected files | `q1_api/app/config.py`, `db.py`, `state.py`, `validation.py`, `models.py`, `repository.py`, `main.py`; `q1_api/app/routers/**`; `q1_api/app/services/**`; `q1_api/tests/**`; `q3_deploy/**`; `.github/workflows/ci.yml`; `REFLECTION.md`; `TOOLS.md`; this file |
 
 ### Adopted output
 
-[Describe the suggestion or generated code included in the implementation.]
+The full initial implementation: batch import with row-level validation, the
+review state machine, in-process OCR processing with timeout/retry/backoff and
+crash recovery, export and idempotent delivery, the SQLite storage layer, the
+deployment files, the test suite, and the documentation.
 
 ### Changes and rejected output
 
-[Describe what you changed or rejected and explain why. Enter `None` if applicable.]
+- Rejected the README's MongoDB recommendation in favor of the standard-library
+  SQLite option, to keep the test suite runnable from a clean checkout and to
+  avoid an extra compose service and driver dependency.
+- Rejected a Celery/Redis worker tier for OCR; background work runs as one
+  `asyncio` task per batch in the API process, with `Semaphore(5)`.
+- Rejected server-side file-path import in favor of multipart upload, so the
+  endpoint works unchanged behind nginx and in local runs.
+- Added beyond the minimum: `POST /api/cases/{id}/reprocess` for exhausted
+  transient OCR failures and `POST /api/exports/{id}/deliver` for delivery
+  retries. The optional task chosen is continuous integration, not the
+  external partner API.
+- The `~10% unreadable` statement in the exercise was treated as the five
+  `badscan` sample rows, not as an OCR failure probability; observed rates are
+  recorded separately in `REFLECTION.md`.
