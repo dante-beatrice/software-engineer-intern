@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local runtime state
+q1_api/data.db
+q1_api/data.db-wal
+q1_api/data.db-shm
+q1_api/exports/
+q1_api/run/
+q3_deploy/.env
+q3_deploy/backups/
